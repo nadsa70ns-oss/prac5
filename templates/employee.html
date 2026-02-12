@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نظام إدارة الموظفين</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 30px; background-color: #f8f9fa; }
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #dee2e6; padding: 12px; text-align: center; }
+        th { background-color: #007bff; color: white; }
+        .controls { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
+        input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 250px; }
+        button { padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-filter { background-color: #28a745; color: white; }
+        .btn-reset { background-color: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+
+    <h2>بيانات الموظفين</h2>
+
+    <div class="controls">
+        <input type="text" id="searchBox" onkeyup="runSearch()" placeholder="ابحث بالاسم...">
+        <button class="btn-filter" onclick="filterData('max')">أعلى راتب</button>
+        <button class="btn-filter" onclick="filterData('min')">أقل راتب</button>
+        <button class="btn-reset" onclick="resetAll()">إزالة التصفية</button>
+    </div>
+
+    <table id="empTable">
+        <thead>
+            <tr>
+                <th>رقم الموظف</th>
+                <th>اسم الموظف</th>
+                <th>الراتب</th>
+                <th>البريد الإلكتروني</th>
+                <th>رقم الهاتف</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employees %}
+            <tr class="emp-row" data-salary="{{ emp.salary }}">
+                <td>{{ emp.id }}</td>
+                <td class="emp-name">{{ emp.name }}</td>
+                <td>{{ emp.salary }}</td>
+                <td>{{ emp.email }}</td>
+                <td>{{ emp.phone }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        const rows = document.querySelectorAll('.emp-row');
+
+        function runSearch() {
+            let query = document.getElementById('searchBox').value.toLowerCase();
+            rows.forEach(row => {
+                let name = row.querySelector('.emp-name').innerText.toLowerCase();
+                row.style.display = name.includes(query) ? "" : "none";
+            });
+        }
+
+        function filterData(type) {
+            let salaries = Array.from(rows).map(r => parseFloat(r.getAttribute('data-salary')));
+            let target = (type === 'max') ? Math.max(...salaries) : Math.min(...salaries);
+            rows.forEach(row => {
+                row.style.display = (parseFloat(row.getAttribute('data-salary')) === target) ? "" : "none";
+            });
+        }
+
+        function resetAll() {
+            rows.forEach(row => row.style.display = "");
+            document.getElementById('searchBox').value = "";
+        }
+    </script>
+</body>
+</html>
